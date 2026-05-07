@@ -1,0 +1,151 @@
+.sidebar-wrapper {
+  position: relative;
+}
+
+.sidebar-toggle {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 1055;
+  background: #4a4fd3;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  width: 44px;
+  height: 44px;
+  font-size: 18px;
+  box-shadow: 0 10px 24px rgba(74, 79, 211, 0.25);
+}
+
+.sidebar-offcanvas {
+  width: 240px;
+}
+
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background: #ffffff;
+  border-right: 1px solid #ececf2;
+  padding: 14px 12px;
+}
+
+.brand-sidebar {
+  font-size: 22px;
+  font-weight: 700;
+  color: #111111;
+  margin-bottom: 16px;
+  padding-left: 4px;
+}
+
+.brand-box {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: #4a4fd3;
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-link {
+  color: #6b6b76;
+  font-size: 15px;
+  font-weight: 500;
+  padding: 12px 14px;
+  border-radius: 14px;
+  transition: 0.25s ease;
+}
+
+.sidebar-link:hover {
+  background: #f3f2ff;
+  color: #4a4fd3;
+}
+
+.sidebar-link.active {
+  background: #4a4fd3;
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(74, 79, 211, 0.24);
+}
+
+.sidebar-icon {
+  width: 20px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.sidebar-card {
+  margin-top: auto;
+  background: #f4f1ff;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.sidebar-card h4 {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2a2a3a;
+  margin-bottom: 6px;
+}
+
+.sidebar-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b6b76;
+  margin-bottom: 0;
+}
+
+.sidebar-bottom {
+  padding-top: 16px;
+}
+
+.sidebar-bottom .sidebar-link:last-child {
+  color: #c55a67;
+}
+
+@media (min-width: 992px) {
+  .sidebar-toggle {
+    display: none;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-offcanvas {
+    position: static;
+    visibility: visible !important;
+    transform: none !important;
+    border: 0;
+  }
+
+  .offcanvas-lg.offcanvas-start {
+    width: 240px;
+  }
+
+  .offcanvas-body {
+    display: block;
+  }
+}
+
+@media (max-width: 991.98px) {
+  .sidebar {
+    min-height: 100vh;
+  }
+
+  .sidebar-card {
+    margin-top: 20px;
+  }
+
+  .sidebar-link {
+    font-size: 15px;
+  }
+}
