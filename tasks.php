@@ -89,22 +89,26 @@ require_authentication();
   </div>
 
   <div class="modal fade" id="newTaskModal" tabindex="-1" aria-labelledby="newTaskModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 rounded-4 shadow">
+    <div class="modal-dialog modal-dialog-centered new-task-modal-dialog">
+      <div class="modal-content border-0 rounded-4 shadow new-task-modal-content">
         <div class="modal-header border-0 pb-0">
           <h5 class="modal-title fw-bold fs-3" id="newTaskModalLabel">New Task</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body">
+        <div class="modal-body pt-3">
           <form id="taskForm">
             <div class="mb-3">
               <label for="taskTitle" class="form-label">Title</label>
-              <input type="text" class="form-control" id="taskTitle" placeholder="Task title..." required />
+              <input type="text" class="form-control" id="taskTitle" placeholder="Task title..." maxlength="120" required />
             </div>
 
             <div class="mb-3">
               <label for="taskDescription" class="form-label">Description</label>
-              <textarea class="form-control" id="taskDescription" rows="3" placeholder="What needs to be done?"></textarea>
+              <textarea class="form-control task-description-field" id="taskDescription" rows="4" maxlength="400" placeholder="What needs to be done?" style="resize:none;height:140px;min-height:140px;max-height:140px;overflow-y:auto;overflow-x:hidden;"></textarea>
+              <div class="task-description-meta">
+                <small class="text-body-secondary">Keep it clear and actionable.</small>
+                <small class="text-body-secondary"><span id="taskDescriptionCount">0</span>/400</small>
+              </div>
             </div>
 
             <div class="mb-3">
@@ -195,6 +199,7 @@ require_authentication();
     const taskPriorityInput = document.getElementById("taskPriority");
     const taskDateInput = document.getElementById("taskDate");
     const taskSubmitButton = document.getElementById("taskSubmitButton");
+    const taskDescriptionCount = document.getElementById("taskDescriptionCount");
     const taskSearchInput = document.getElementById("taskSearchInput");
     const priorityFilter = document.getElementById("priorityFilter");
     const totalTasksText = document.getElementById("totalTasksText");
@@ -226,6 +231,8 @@ require_authentication();
     taskSearchInput.addEventListener("input", () => {
       renderTasks();
     });
+
+    taskDescriptionInput.addEventListener("input", updateDescriptionCount);
 
     priorityFilter.addEventListener("change", () => {
       renderTasks();
@@ -260,6 +267,8 @@ require_authentication();
       editingTaskId = null;
       taskForm.reset();
       taskPriorityInput.value = "Low";
+      setTaskDateMinimum();
+      updateDescriptionCount();
       taskSubmitButton.textContent = "Create Task";
       document.getElementById("newTaskModalLabel").textContent = "New Task";
       newTaskModal.show();
@@ -306,10 +315,21 @@ require_authentication();
       taskTitleInput.value = taskToEdit.title;
       taskDescriptionInput.value = taskToEdit.description;
       taskPriorityInput.value = taskToEdit.priority;
+      setTaskDateMinimum(taskToEdit.date);
       taskDateInput.value = taskToEdit.date;
+      updateDescriptionCount();
       taskSubmitButton.textContent = "Update Task";
       document.getElementById("newTaskModalLabel").textContent = "Edit Task";
       newTaskModal.show();
+    }
+
+    function updateDescriptionCount() {
+      taskDescriptionCount.textContent = taskDescriptionInput.value.length;
+    }
+
+    function setTaskDateMinimum(referenceDate = "") {
+      const today = new Date().toISOString().split("T")[0];
+      taskDateInput.min = referenceDate && referenceDate < today ? referenceDate : today;
     }
 
     async function deleteTask(taskId) {
@@ -409,6 +429,7 @@ require_authentication();
             ? "Done"
             : task.priority;
           const cardClass = task.status === "Completed" ? "task-card completed" : "task-card";
+          const descriptionPreview = truncateText(task.description || "No description", 160);
 
           return `
             <div class="${cardClass}">
@@ -426,11 +447,13 @@ require_authentication();
                     >
                       ${task.status === "Completed" ? "Done" : "Done"}
                     </button>
-                    <button type="button" class="task-action-btn edit" data-action="edit" data-id="${task.id}">Edit</button>
+                    ${task.status === "Completed"
+    ? ""
+    : `<button type="button" class="task-action-btn edit" data-action="edit" data-id="${task.id}">Edit</button>`}
                     <button type="button" class="task-action-btn delete" data-action="delete" data-id="${task.id}">Delete</button>
                   </div>
                 </div>
-                <p>${escapeHtml(task.description || "No description")}</p>
+                <p title="${escapeHtml(task.description || "No description")}">${escapeHtml(descriptionPreview)}</p>
                 <div class="task-badges">
                   <span class="badge ${badgeClass}">${badgeLabel}</span>
                   <span class="badge date">${formatDate(task.date)}</span>
@@ -461,6 +484,13 @@ require_authentication();
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
+    }
+
+    function truncateText(value, maxLength) {
+      if (value.length <= maxLength) {
+        return value;
+      }
+      return `${value.slice(0, maxLength - 1)}…`;
     }
   </script>
 </body>

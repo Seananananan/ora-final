@@ -78,7 +78,10 @@ require_authentication();
 
         <div class="tasks-card">
           <div class="card-head">
-            <h3>Urgent Tasks</h3>
+            <div class="card-head-text">
+              <h3>Priority Tasks</h3>
+              <p>High-priority and due-soon tasks at a glance.</p>
+            </div>
             <a href="tasks.php">See all →</a>
           </div>
 
@@ -101,6 +104,7 @@ require_authentication();
     const doneTasksCount = document.getElementById("doneTasksCount");
     const remainingTasksCount = document.getElementById("remainingTasksCount");
     const urgentTasksList = document.getElementById("urgentTasksList");
+    let currentProgressValue = 0;
 
     document.addEventListener("DOMContentLoaded", refreshDashboard);
 
@@ -156,11 +160,9 @@ require_authentication();
         : 0;
       const remainingCount = Math.max(totalCount - completedCount, 0);
 
-      overallProgressPercent.textContent = `${percentage}%`;
       doneTasksCount.textContent = String(completedCount);
       remainingTasksCount.textContent = String(remainingCount);
-
-      overallProgressRing.style.background = `conic-gradient(#4a4fd3 0 ${percentage}%, #e7e8ee ${percentage}% 100%)`;
+      animateProgressRing(percentage);
     }
 
     function renderUrgentTasks(tasks) {
@@ -195,14 +197,16 @@ require_authentication();
           const dueDateLabel = formatDate(task.date);
           const iconClass = String(task.priority || "").toLowerCase() === "high" ? "task-icon blue" : "task-icon";
           const safeTitle = escapeHtml(task.title || "Untitled task");
-          const safeDescription = escapeHtml(task.description || "No description");
+          const fullDescription = task.description || "No description";
+          const safeDescription = escapeHtml(truncateText(fullDescription, 160));
+          const safeFullDescription = escapeHtml(fullDescription);
 
           return `
             <div class="task-item">
               <div class="${iconClass}">◔</div>
               <div class="task-info">
                 <h4>${safeTitle}</h4>
-                <p>${safeDescription}</p>
+                <p title="${safeFullDescription}">${safeDescription}</p>
                 <div class="task-tags">
                   <span class="tag urgent">${escapeHtml(task.priority || "Urgent")}</span>
                   <span class="tag date">${dueDateLabel}</span>
@@ -212,24 +216,20 @@ require_authentication();
           `;
         })
       ;
-
-      // Ensure the urgent panel always shows at least 3 cards.
-      while (cardsHtml.length < 3) {
-        cardsHtml.push(`
+      urgentTasksList.innerHTML = cardsHtml.length
+        ? cardsHtml.join("")
+        : `
           <div class="task-item">
             <div class="task-icon">○</div>
             <div class="task-info">
-              <h4>No urgent task</h4>
-              <p>Add or update tasks to populate this slot.</p>
+              <h4>No priority tasks</h4>
+              <p>Add tasks with high priority or near due dates.</p>
               <div class="task-tags">
                 <span class="tag date">Empty</span>
               </div>
             </div>
           </div>
-        `);
-      }
-
-      urgentTasksList.innerHTML = cardsHtml.join("");
+        `;
     }
 
     async function refreshDashboard() {
@@ -301,6 +301,46 @@ require_authentication();
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#039;");
+    }
+
+    function truncateText(value, maxLength) {
+      const normalizedValue = String(value || "");
+      if (normalizedValue.length <= maxLength) {
+        return normalizedValue;
+      }
+      return `${normalizedValue.slice(0, maxLength - 1)}…`;
+    }
+
+    function animateProgressRing(targetValue) {
+      const animationDuration = 550;
+      const animationStart = performance.now();
+      const startValue = currentProgressValue;
+      const valueDelta = targetValue - startValue;
+
+      function step(now) {
+        const elapsed = now - animationStart;
+        const progress = Math.min(elapsed / animationDuration, 1);
+        // Ease-out for a softer finish.
+        const easedProgress = 1 - ((1 - progress) ** 3);
+        const nextValue = Math.round(startValue + (valueDelta * easedProgress));
+
+        updateProgressVisual(nextValue);
+
+        if (progress < 1) {
+          requestAnimationFrame(step);
+        } else {
+          currentProgressValue = targetValue;
+          updateProgressVisual(targetValue);
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function updateProgressVisual(value) {
+      const safeValue = Math.max(0, Math.min(100, value));
+      overallProgressPercent.textContent = `${safeValue}%`;
+      overallProgressRing.style.background = `conic-gradient(#4a4fd3 0 ${safeValue}%, #e7e8ee ${safeValue}% 100%)`;
     }
   </script>
 </body>

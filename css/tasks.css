@@ -154,6 +154,7 @@ body > .d-flex {
 
 .task-section {
   margin-bottom: 16px;
+  min-width: 0;
 }
 
 .task-section-heading {
@@ -233,6 +234,7 @@ body > .d-flex {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
+  min-width: 0;
 }
 .task-card {
   background: #ffffff;
@@ -243,12 +245,14 @@ body > .d-flex {
   align-items: flex-start;
   gap: 10px;
   width: 100%;
+  min-width: 0;
   min-height: 90px;
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
 }
 
 .task-card-info {
   width: 100%;
+  min-width: 0;
 }
 
 .task-card-top {
@@ -282,6 +286,9 @@ body > .d-flex {
   color: #171a27;
   margin-bottom: 0;
   padding-top: 1px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .task-card-info p {
@@ -289,6 +296,14 @@ body > .d-flex {
   line-height: 1.45;
   color: #8a90a0;
   margin-bottom: 8px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
 }
 
 .task-badges {
@@ -373,6 +388,41 @@ body > .d-flex {
   background: #f6f7fb;
   color: #9aa0ad;
   border: 1px solid #ececf2;
+}
+
+.new-task-modal-dialog {
+  max-width: 420px;
+}
+
+.new-task-modal-content {
+  max-height: 86vh;
+  overflow: hidden;
+}
+
+#newTaskModal .modal-body {
+  max-height: calc(86vh - 72px);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.task-description-field {
+  resize: none !important;
+  height: 140px !important;
+  min-height: 140px !important;
+  max-height: 140px !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.task-description-meta {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 @media (max-width: 992px) {

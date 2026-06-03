@@ -13,3 +13,4 @@ SET @sql := IF(@has_avatar = 0,
 
 PREPARE stmt FROM @sql; EXECUTE stmt; DEALLOCATE PREPARE stmt;
 
+  
